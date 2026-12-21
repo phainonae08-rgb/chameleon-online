@@ -62,6 +62,26 @@ function update(dt,pl,pose){
  for(const r of remotes.values()){const t=r.target,s=r.state,k=1-Math.exp(-14*dt),nx=Number(t.x)||0,ny=Number(t.y)||0,nz=Number(t.z)||0,dx=nx-s.feet.x,dz=nz-s.feet.z;s.vx=dt>0?dx/dt:0;s.vz=dt>0?dz/dt:0;s.feet.x+=dx*k;s.feet.y+=(ny-s.feet.y)*k;s.feet.z+=dz*k;s.crouched=!!t.crouched;s.grounded=true;s.vy=0;r.root.position.copyFrom(s.feet);let d=(Number(t.yaw)||0)-r.root.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));r.root.rotation.y+=d*k;r.ch.tick(s,dt);}
 }
 function init(){ui();}
-window.MP={init,attach,update,paintChanged,get connected(){return !!socket?.connected},get role(){return role},get playerId(){return playerId},get roomCode(){return roomCode},get host(){return host},get phase(){return phase},phase(p){if(socket?.connected&&host)socket.emit('round:phase',{phase:p})},shoot(id){if(socket?.connected)socket.emit('game:shot',{targetId:id||null})},reload(){if(socket?.connected)socket.emit('game:reload')},get remotes(){return remotes}};
+window.MP={
+ init,attach,update,paintChanged,
+ get connected(){return !!socket?.connected},
+ get role(){return role},
+ get playerId(){return playerId},
+ get roomCode(){return roomCode},
+ get host(){return host},
+ get currentPhase(){return phase},
+ setPhase(p){
+  if(socket?.connected&&host){
+   socket.emit('round:phase',{phase:p});
+  }
+ },
+ shoot(id){
+  if(socket?.connected)socket.emit('game:shot',{targetId:id||null});
+ },
+ reload(){
+  if(socket?.connected)socket.emit('game:reload');
+ },
+ get remotes(){return remotes}
+};get connected(){return !!socket?.connected},get role(){return role},get playerId(){return playerId},get roomCode(){return roomCode},get host(){return host},get phase(){return phase},phase(p){if(socket?.connected&&host)socket.emit('round:phase',{phase:p})},shoot(id){if(socket?.connected)socket.emit('game:shot',{targetId:id||null})},reload(){if(socket?.connected)socket.emit('game:reload')},get remotes(){return remotes}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
