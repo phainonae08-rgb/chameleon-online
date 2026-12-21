@@ -1020,7 +1020,19 @@ function onlineEvents(){
 }
 function init(o){
  const{scene,sg,cham,pl,spawn,bound}=o;
- if(window.MP?.connected){G={online:true,scene,sg,cham,pl,spawn,bound,seeking:false,waiting:false,yaw:0,pitch:0,kick:0};onlineEvents();if(window.MP.phase==='seek')onlineStart();return;}
+if(window.MP?.connected){
+ G={online:true,scene,sg,cham,pl,spawn,bound,seeking:false,waiting:false,yaw:0,pitch:0,kick:0};
+ onlineEvents();
+
+ document.addEventListener('seekerphase',()=>{
+  if(window.MP?.connected && window.MP.host){
+   window.MP.setPhase('seek');
+  }
+ },{once:true});
+
+ if(window.MP.currentPhase==='seek')onlineStart();
+ return;
+}
  const ray=new Ray(Vector3.Zero(),Vector3.Up(),1);
  const auth=createAuthority({wall:(a,d,len)=>{ray.origin.copyFrom(a);ray.direction.copyFrom(d);ray.length=len;const h=scene.pickWithRay(ray,SOLID);return h?.hit?h.distance:len}});
  G={auth,cham,pl,seeking:false,waiting:false,yaw:0,pitch:0,kick:0};
